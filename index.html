@@ -1,4 +1,66 @@
-import { useState, useEffect, useCallback } from "react";
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Eletivos do Internato</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Fraunces:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F7F6F2; font-family: 'DM Sans', sans-serif; color: #1a1a1a; }
+  input, select, button { font-family: 'DM Sans', sans-serif; }
+  input:focus, select:focus { outline: none; border-color: #4F6BED !important; box-shadow: 0 0 0 3px rgba(79,107,237,.12); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  .tab-btn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 10px 16px; color: #888; border-bottom: 2px solid transparent; transition: all .15s; font-weight: 500; white-space: nowrap; }
+  .tab-btn:hover { color: #1a1a1a; }
+  .tab-btn.active { color: #4F6BED; border-bottom-color: #4F6BED; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; border: none; }
+  .btn-primary { background: #4F6BED; color: #fff; }
+  .btn-primary:hover { background: #3d5cdb; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; border: 1.5px solid #ddd; color: #444; }
+  .btn-ghost:hover { background: #f0f0f0; }
+  .btn-danger { background: transparent; border: 1.5px solid #f5c6c6; color: #c0392b; }
+  .btn-danger:hover { background: #fff0f0; }
+  .btn-warn { background: transparent; border: 1.5px solid #f5dca0; color: #a06010; }
+  .btn-warn:hover { background: #fffbf0; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+  .card { background: #fff; border-radius: 16px; border: 1px solid #ebe9e3; padding: 20px; animation: slideUp .2s; }
+  .input { padding: 10px 12px; border: 1.5px solid #e0ddd6; border-radius: 10px; font-size: 14px; width: 100%; background: #fff; color: #1a1a1a; transition: border .15s; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f0ede8; }
+  .row:last-child { border-bottom: none; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; color: #fff; letter-spacing: .5px; }
+  .pos { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; display: flex; align-items: center; justify-content: center; animation: fadeIn .15s; padding: 16px; }
+  .modal { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; animation: slideUp .2s; }
+  .chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .chip-ok { background: #d4f4e3; color: #1a7a4a; }
+  .chip-wait { background: #fff3cd; color: #856404; }
+  .chip-now { background: #dce4fc; color: #2d46b0; }
+  .chip-full { background: #fde8e8; color: #9e2a2a; }
+  .sync { width: 7px; height: 7px; border-radius: 50%; background: #2DAA6E; display: inline-block; animation: pulse 2s infinite; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 11px 22px; border-radius: 12px; font-size: 14px; font-weight: 500; z-index: 200; animation: slideUp .25s; white-space: nowrap; pointer-events: none; }
+  .toast-success { background: #1a1a1a; color: #fff; }
+  .toast-error { background: #c0392b; color: #fff; }
+  .eletivo-btn { width: 100%; padding: 13px 15px; border: 1.5px solid #e0ddd6; border-radius: 11px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all .15s; text-align: left; }
+  .eletivo-btn:hover:not(:disabled) { border-color: #4F6BED; background: #f5f7ff; }
+  .eletivo-btn:disabled { opacity: .45; cursor: not-allowed; background: #fafafa; }
+  .search { padding: 9px 14px 9px 36px; border: 1.5px solid #e0ddd6; border-radius: 10px; font-size: 14px; width: 100%; background: #fff; color: #1a1a1a; transition: border .15s; }
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #bbb; font-size: 15px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
 
 const STORAGE_KEYS = {
   alunos: "internato_alunos_v2",
@@ -20,160 +82,130 @@ function getColor(name) {
   let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h];
 }
 
-async function sGet(key) {
-  try { const r=await window.storage.get(key,true); return r?JSON.parse(r.value):null; } catch { return null; }
+// LocalStorage fallback (for standalone HTML use)
+function lsGet(key) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; }
 }
-async function sSet(key,val) {
-  try { await window.storage.set(key,JSON.stringify(val),true); } catch {}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+async function sGet(key) {
+  if (window.storage) {
+    try { const r = await window.storage.get(key, true); return r ? JSON.parse(r.value) : null; } catch { return null; }
+  }
+  return lsGet(key);
+}
+async function sSet(key, val) {
+  if (window.storage) {
+    try { await window.storage.set(key, JSON.stringify(val), true); } catch {}
+  }
+  lsSet(key, val);
 }
 
 export default function App() {
-  const [tab,setTab]=useState("fila");
-  const [alunos,setAlunos]=useState([]);
-  const [eletivos,setEletivos]=useState([]);
-  const [escolhas,setEscolhas]=useState({});
-  const [loaded,setLoaded]=useState(false);
-  const [modal,setModal]=useState(null);
-  const [adminMode,setAdminMode]=useState(false);
-  const [showAdminModal,setShowAdminModal]=useState(false);
-  const [adminInput,setAdminInput]=useState("");
-  const [novoAluno,setNovoAluno]=useState({nome:"",cr:"",ch:""});
-  const [novoEletivo,setNovoEletivo]=useState({nome:"",vagas:"5"});
-  const [toast,setToast]=useState(null);
-  const [busca,setBusca]=useState("");
-  const [lastSync,setLastSync]=useState(null);
+  const [tab, setTab] = useState("fila");
+  const [alunos, setAlunos] = useState([]);
+  const [eletivos, setEletivos] = useState([]);
+  const [escolhas, setEscolhas] = useState({});
+  const [loaded, setLoaded] = useState(false);
+  const [modal, setModal] = useState(null);
+  const [modalDesistir, setModalDesistir] = useState(null);
+  const [adminMode, setAdminMode] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [adminInput, setAdminInput] = useState("");
+  const [novoAluno, setNovoAluno] = useState({nome:"",cr:"",ch:""});
+  const [novoEletivo, setNovoEletivo] = useState({nome:"",vagas:"5"});
+  const [toast, setToast] = useState(null);
+  const [busca, setBusca] = useState("");
+  const [lastSync, setLastSync] = useState(null);
 
-  const showToast=(msg,type="success")=>{ setToast({msg,type}); setTimeout(()=>setToast(null),3000); };
+  const showToast = (msg, type="success") => { setToast({msg,type}); setTimeout(()=>setToast(null), 3000); };
 
-  // Load from storage; seed on first run
   useEffect(()=>{
     (async()=>{
-      const [seeded,a,e,es]=await Promise.all([
+      const [seeded,a,e,es] = await Promise.all([
         sGet(STORAGE_KEYS.seeded),
         sGet(STORAGE_KEYS.alunos),
         sGet(STORAGE_KEYS.eletivos),
         sGet(STORAGE_KEYS.escolhas),
       ]);
-      if(!seeded) {
+      if (!seeded) {
         await sSet(STORAGE_KEYS.alunos, SEED_ALUNOS);
         await sSet(STORAGE_KEYS.eletivos, SEED_ELETIVOS);
         await sSet(STORAGE_KEYS.escolhas, {});
         await sSet(STORAGE_KEYS.seeded, true);
         setAlunos(SEED_ALUNOS); setEletivos(SEED_ELETIVOS); setEscolhas({});
       } else {
-        if(a) setAlunos(a); else setAlunos(SEED_ALUNOS);
-        if(e) setEletivos(e); else setEletivos(SEED_ELETIVOS);
-        if(es) setEscolhas(es); else setEscolhas({});
+        if (a) setAlunos(a); else setAlunos(SEED_ALUNOS);
+        if (e) setEletivos(e); else setEletivos(SEED_ELETIVOS);
+        if (es) setEscolhas(es); else setEscolhas({});
       }
       setLastSync(new Date()); setLoaded(true);
     })();
-  },[]);
+  }, []);
 
-  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.alunos,alunos); },[alunos,loaded]);
-  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.eletivos,eletivos); },[eletivos,loaded]);
-  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.escolhas,escolhas); },[escolhas,loaded]);
+  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.alunos, alunos); }, [alunos, loaded]);
+  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.eletivos, eletivos); }, [eletivos, loaded]);
+  useEffect(()=>{ if(loaded) sSet(STORAGE_KEYS.escolhas, escolhas); }, [escolhas, loaded]);
 
-  // Poll every 8s
   useEffect(()=>{
-    if(!loaded) return;
-    const iv=setInterval(async()=>{
-      const [a,e,es]=await Promise.all([sGet(STORAGE_KEYS.alunos),sGet(STORAGE_KEYS.eletivos),sGet(STORAGE_KEYS.escolhas)]);
+    if (!loaded) return;
+    const iv = setInterval(async()=>{
+      const [a,e,es] = await Promise.all([sGet(STORAGE_KEYS.alunos),sGet(STORAGE_KEYS.eletivos),sGet(STORAGE_KEYS.escolhas)]);
       if(a) setAlunos(a); if(e) setEletivos(e); if(es) setEscolhas(es);
       setLastSync(new Date());
-    },8000);
-    return()=>clearInterval(iv);
-  },[loaded]);
+    }, 8000);
+    return ()=>clearInterval(iv);
+  }, [loaded]);
 
-  const getOrdem=useCallback(()=>[...alunos].sort((a,b)=>b.cr!==a.cr?b.cr-a.cr:b.ch-a.ch),[alunos]);
-  const getVagasLivres=id=>{ const el=eletivos.find(e=>e.id===id); if(!el)return 0; return el.vagas-Object.values(escolhas).filter(v=>v===id).length; };
-  const getInscritos=id=>Object.entries(escolhas).filter(([,v])=>v===id).map(([k])=>alunos.find(a=>a.id===k)?.nome||"?");
+  const getOrdem = useCallback(()=>[...alunos].sort((a,b)=>b.cr!==a.cr?b.cr-a.cr:b.ch-a.ch), [alunos]);
+  const getVagasLivres = id=>{ const el=eletivos.find(e=>e.id===id); if(!el) return 0; return el.vagas-Object.values(escolhas).filter(v=>v===id).length; };
+  const getInscritos = id=>Object.entries(escolhas).filter(([,v])=>v===id).map(([k])=>alunos.find(a=>a.id===k)?.nome||"?");
 
-  const ordem=getOrdem();
-  const proximoSemEscolha=ordem.find(a=>!escolhas[a.id]);
-  const feitos=alunos.filter(a=>escolhas[a.id]).length;
+  const ordem = getOrdem();
+  const proximoSemEscolha = ordem.find(a=>!escolhas[a.id]);
+  const feitos = alunos.filter(a=>escolhas[a.id]).length;
 
-  const handleEscolher=(alunoId,eletivoId)=>{
-    if(!eletivoId) return;
-    if(getVagasLivres(eletivoId)<=0){ showToast("Sem vagas nesse eletivo!","error"); return; }
+  const handleEscolher = (alunoId, eletivoId)=>{
+    if (!eletivoId) return;
+    if (getVagasLivres(eletivoId)<=0) { showToast("Sem vagas nesse eletivo!","error"); return; }
     setEscolhas(p=>({...p,[alunoId]:eletivoId}));
     setModal(null); showToast("Escolha confirmada! ✓");
   };
-  const handleDesfazer=id=>{ setEscolhas(p=>{const n={...p};delete n[id];return n;}); showToast("Escolha desfeita."); };
-  const handleAddAluno=()=>{
-    const {nome,cr,ch}=novoAluno;
-    if(!nome.trim()||isNaN(+cr)||isNaN(+ch)||+cr<0||+cr>10){ showToast("Preencha os campos corretamente.","error"); return; }
+  const handleDesfazer = id=>{ setEscolhas(p=>{const n={...p};delete n[id];return n;}); showToast("Desistência registrada. Vaga liberada."); };
+  const handleAddAluno = ()=>{
+    const {nome,cr,ch} = novoAluno;
+    if (!nome.trim()||isNaN(+cr)||isNaN(+ch)||+cr<0||+cr>10) { showToast("Preencha os campos corretamente.","error"); return; }
     setAlunos(p=>[...p,{id:Date.now().toString(),nome:nome.trim(),cr:parseFloat(cr),ch:parseFloat(ch)}]);
     setNovoAluno({nome:"",cr:"",ch:""}); showToast(`${nome} adicionado!`);
   };
-  const handleAddEletivo=()=>{
-    const {nome,vagas}=novoEletivo;
-    if(!nome.trim()||isNaN(+vagas)||+vagas<1){ showToast("Preencha corretamente.","error"); return; }
+  const handleAddEletivo = ()=>{
+    const {nome,vagas} = novoEletivo;
+    if (!nome.trim()||isNaN(+vagas)||+vagas<1) { showToast("Preencha corretamente.","error"); return; }
     setEletivos(p=>[...p,{id:Date.now().toString(),nome:nome.trim(),vagas:parseInt(vagas)}]);
     setNovoEletivo({nome:"",vagas:"5"}); showToast(`${nome} adicionado!`);
   };
-  const handleRemoveAluno=id=>{ setAlunos(p=>p.filter(a=>a.id!==id)); setEscolhas(p=>{const n={...p};delete n[id];return n;}); showToast("Removido."); };
-  const handleRemoveEletivo=id=>{ setEletivos(p=>p.filter(e=>e.id!==id)); setEscolhas(p=>{const n={};Object.entries(p).forEach(([k,v])=>{if(v!==id)n[k]=v;});return n;}); showToast("Removido."); };
-  const handleReset=()=>{ if(!window.confirm("Apagar TODOS os dados? Isso não pode ser desfeito.")) return; setAlunos(SEED_ALUNOS);setEletivos(SEED_ELETIVOS);setEscolhas({}); showToast("Dados resetados para os originais."); };
+  const handleRemoveAluno = id=>{ setAlunos(p=>p.filter(a=>a.id!==id)); setEscolhas(p=>{const n={...p};delete n[id];return n;}); showToast("Removido."); };
+  const handleRemoveEletivo = id=>{ setEletivos(p=>p.filter(e=>e.id!==id)); setEscolhas(p=>{const n={};Object.entries(p).forEach(([k,v])=>{if(v!==id)n[k]=v;});return n;}); showToast("Removido."); };
+  const handleReset = ()=>{ if(!window.confirm("Apagar TODOS os dados? Isso não pode ser desfeito.")) return; setAlunos(SEED_ALUNOS);setEletivos(SEED_ELETIVOS);setEscolhas({}); showToast("Dados resetados para os originais."); };
 
-  const buscaLower=busca.toLowerCase();
-  const ordemFiltrada=ordem.filter(a=>!busca||a.nome.toLowerCase().includes(buscaLower));
+  const buscaLower = busca.toLowerCase();
+  const ordemFiltrada = ordem.filter(a=>!busca||a.nome.toLowerCase().includes(buscaLower));
 
-  if(!loaded) return (
-    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'DM Sans',sans-serif",background:"#F7F6F2"}}>
+  const nomeEletivoShort = (nomeCompleto) => nomeCompleto.split(" – ")[0].split("(")[0].trim();
+
+  if (!loaded) return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center"}}>
         <div style={{width:40,height:40,border:"3px solid #4F6BED",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite",margin:"0 auto 16px"}}></div>
         <div style={{color:"#888",fontSize:15}}>Carregando dados da turma…</div>
       </div>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 
   return (
-    <div style={{minHeight:"100vh",background:"#F7F6F2",fontFamily:"'DM Sans',sans-serif",color:"#1a1a1a"}}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Fraunces:wght@600;700&display=swap');
-        *{box-sizing:border-box;margin:0;padding:0}
-        input,select,button{font-family:'DM Sans',sans-serif}
-        input:focus,select:focus{outline:none;border-color:#4F6BED!important;box-shadow:0 0 0 3px rgba(79,107,237,.12)}
-        @keyframes spin{to{transform:rotate(360deg)}}
-        @keyframes slideUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
-        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-        .tab-btn{background:none;border:none;cursor:pointer;font-size:14px;padding:10px 16px;color:#888;border-bottom:2px solid transparent;transition:all .15s;font-weight:500;white-space:nowrap}
-        .tab-btn:hover{color:#1a1a1a}
-        .tab-btn.active{color:#4F6BED;border-bottom-color:#4F6BED}
-        .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
-        .btn-primary{background:#4F6BED;color:#fff}
-        .btn-primary:hover{background:#3d5cdb;transform:translateY(-1px)}
-        .btn-ghost{background:transparent;border:1.5px solid #ddd;color:#444}
-        .btn-ghost:hover{background:#f0f0f0}
-        .btn-danger{background:transparent;border:1.5px solid #f5c6c6;color:#c0392b}
-        .btn-danger:hover{background:#fff0f0}
-        .btn-sm{padding:5px 11px;font-size:12px;border-radius:8px}
-        .card{background:#fff;border-radius:16px;border:1px solid #ebe9e3;padding:20px;animation:slideUp .2s}
-        .input{padding:10px 12px;border:1.5px solid #e0ddd6;border-radius:10px;font-size:14px;width:100%;background:#fff;color:#1a1a1a;transition:border .15s}
-        .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0ede8}
-        .row:last-child{border-bottom:none}
-        .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;color:#fff;letter-spacing:.5px}
-        .pos{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
-        .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s;padding:16px}
-        .modal{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:460px;max-height:85vh;overflow-y:auto;animation:slideUp .2s}
-        .chip{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
-        .chip-ok{background:#d4f4e3;color:#1a7a4a}
-        .chip-wait{background:#fff3cd;color:#856404}
-        .chip-now{background:#dce4fc;color:#2d46b0}
-        .chip-full{background:#fde8e8;color:#9e2a2a}
-        .sync{width:7px;height:7px;border-radius:50%;background:#2DAA6E;display:inline-block;animation:pulse 2s infinite}
-        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-        .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:12px;font-size:14px;font-weight:500;z-index:200;animation:slideUp .25s;white-space:nowrap;pointer-events:none}
-        .toast-success{background:#1a1a1a;color:#fff}
-        .toast-error{background:#c0392b;color:#fff}
-        .eletivo-btn{width:100%;padding:13px 15px;border:1.5px solid #e0ddd6;border-radius:11px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .15s;text-align:left}
-        .eletivo-btn:hover:not(:disabled){border-color:#4F6BED;background:#f5f7ff}
-        .eletivo-btn:disabled{opacity:.45;cursor:not-allowed;background:#fafafa}
-        .search{padding:9px 14px 9px 36px;border:1.5px solid #e0ddd6;border-radius:10px;font-size:14px;width:100%;background:#fff;color:#1a1a1a;transition:border .15s}
-        .search-wrap{position:relative;margin-bottom:12px}
-        .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#bbb;font-size:15px;pointer-events:none}
-      `}</style>
+    <div style={{minHeight:"100vh",background:"#F7F6F2"}}>
 
       {/* Header */}
       <div style={{background:"#fff",borderBottom:"1px solid #ebe9e3",position:"sticky",top:0,zIndex:50}}>
@@ -206,7 +238,7 @@ export default function App() {
 
       <div style={{maxWidth:740,margin:"0 auto",padding:"20px 16px 80px"}}>
 
-        {/* FILA */}
+        {/* ── FILA ── */}
         {tab==="fila" && <>
           <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:16}}>
             {[{n:alunos.length,l:"Alunos"},{n:feitos,l:"Escolheram"},{n:alunos.length-feitos,l:"Aguardando"},{n:eletivos.length,l:"Eletivos"}].map(({n,l})=>(
@@ -248,11 +280,11 @@ export default function App() {
             </div>
             {ordemFiltrada.length===0
               ? <div style={{textAlign:"center",padding:"24px 0",color:"#ccc",fontSize:14}}>Nenhum aluno encontrado.</div>
-              : ordemFiltrada.map((a,i)=>{
-                  const posReal=ordem.findIndex(x=>x.id===a.id)+1;
-                  const el=escolhas[a.id]?eletivos.find(e=>e.id===escolhas[a.id]):null;
-                  const isNext=proximoSemEscolha?.id===a.id;
-                  const posColors=["#4F6BED","#2DAA6E","#E05C3A"];
+              : ordemFiltrada.map((a)=>{
+                  const posReal = ordem.findIndex(x=>x.id===a.id)+1;
+                  const el = escolhas[a.id] ? eletivos.find(e=>e.id===escolhas[a.id]) : null;
+                  const isNext = proximoSemEscolha?.id===a.id;
+                  const posColors = ["#4F6BED","#2DAA6E","#E05C3A"];
                   return (
                     <div key={a.id} className="row">
                       <div className="pos" style={{background:posReal<=3?posColors[posReal-1]:"#f0ede8",color:posReal<=3?"#fff":"#999"}}>{posReal}</div>
@@ -262,11 +294,29 @@ export default function App() {
                         <div style={{fontSize:11,color:"#bbb",marginTop:1}}>CR {a.cr.toFixed(2)} · CH {a.ch}h</div>
                       </div>
                       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-                        {el ? <span className="chip chip-ok">✓ {el.nome.split(" – ")[0].split("(")[0].trim()}</span>
-                            : isNext ? <span className="chip chip-now">Agora</span>
-                            : <span className="chip chip-wait">Aguarda</span>}
-                        {adminMode && el && <button className="btn btn-danger btn-sm" onClick={()=>handleDesfazer(a.id)} title="Desfazer">↩</button>}
-                        {adminMode && !el && <button className="btn btn-ghost btn-sm" onClick={()=>setModal({alunoId:a.id,nome:a.nome})}>Escolher</button>}
+                        {el
+                          ? <span className="chip chip-ok">✓ {nomeEletivoShort(el.nome)}</span>
+                          : isNext
+                            ? <span className="chip chip-now">Agora</span>
+                            : <span className="chip chip-wait">Aguarda</span>
+                        }
+                        {/* Botão Desistir — visível para todos quando o aluno já escolheu */}
+                        {el && (
+                          <button
+                            className="btn btn-warn btn-sm"
+                            onClick={()=>setModalDesistir({alunoId:a.id,nome:a.nome,eletivoNome:el.nome})}
+                            title="Desistir do eletivo"
+                          >
+                            Desistir
+                          </button>
+                        )}
+                        {/* Admin: desfazer direto (sem confirmação) */}
+                        {adminMode && el && (
+                          <button className="btn btn-danger btn-sm" onClick={()=>handleDesfazer(a.id)} title="Desfazer (admin)">↩</button>
+                        )}
+                        {adminMode && !el && (
+                          <button className="btn btn-ghost btn-sm" onClick={()=>setModal({alunoId:a.id,nome:a.nome})}>Escolher</button>
+                        )}
                       </div>
                     </div>
                   );
@@ -274,7 +324,7 @@ export default function App() {
           </div>
         </>}
 
-        {/* ELETIVOS */}
+        {/* ── ELETIVOS ── */}
         {tab==="eletivos" && <>
           {adminMode && (
             <div className="card" style={{marginBottom:12}}>
@@ -290,10 +340,10 @@ export default function App() {
             {eletivos.length===0
               ? <div className="card" style={{textAlign:"center",padding:32,color:"#ccc"}}>Nenhum eletivo.</div>
               : eletivos.map(el=>{
-                  const ins=getInscritos(el.id);
-                  const livre=el.vagas-ins.length;
-                  const pct=Math.round((ins.length/el.vagas)*100);
-                  const barColor=livre===0?"#c0392b":livre<=2?"#e67e22":"#2DAA6E";
+                  const ins = getInscritos(el.id);
+                  const livre = el.vagas-ins.length;
+                  const pct = Math.round((ins.length/el.vagas)*100);
+                  const barColor = livre===0?"#c0392b":livre<=2?"#e67e22":"#2DAA6E";
                   return (
                     <div key={el.id} className="card" style={{padding:"14px 16px"}}>
                       <div style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:8}}>
@@ -316,7 +366,7 @@ export default function App() {
           </div>
         </>}
 
-        {/* ALUNOS */}
+        {/* ── ALUNOS ── */}
         {tab==="alunos" && <>
           {adminMode && (
             <div className="card" style={{marginBottom:12}}>
@@ -336,7 +386,7 @@ export default function App() {
             {ordem.length===0
               ? <div style={{textAlign:"center",padding:24,color:"#ccc"}}>Nenhum aluno.</div>
               : ordem.map((a,i)=>{
-                  const posColors=["#4F6BED","#2DAA6E","#E05C3A"];
+                  const posColors = ["#4F6BED","#2DAA6E","#E05C3A"];
                   return (
                     <div key={a.id} className="row">
                       <div className="pos" style={{background:i<3?posColors[i]:"#f0ede8",color:i<3?"#fff":"#999"}}>{i+1}</div>
@@ -354,7 +404,7 @@ export default function App() {
         </>}
       </div>
 
-      {/* Modal de escolha */}
+      {/* ── Modal de escolha de eletivo ── */}
       {modal && (
         <div className="overlay" onClick={()=>setModal(null)}>
           <div className="modal" onClick={e=>e.stopPropagation()}>
@@ -362,8 +412,8 @@ export default function App() {
             <div style={{fontSize:14,color:"#999",marginBottom:16}}>{modal.nome}</div>
             <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:16}}>
               {eletivos.map(el=>{
-                const livre=getVagasLivres(el.id);
-                const ins=getInscritos(el.id);
+                const livre = getVagasLivres(el.id);
+                const ins = getInscritos(el.id);
                 return (
                   <button key={el.id} className="eletivo-btn" disabled={livre<=0}
                     onClick={()=>livre>0&&handleEscolher(modal.alunoId,el.id)}>
@@ -383,13 +433,45 @@ export default function App() {
         </div>
       )}
 
-      {/* Admin modal */}
+      {/* ── Modal de confirmação de desistência ── */}
+      {modalDesistir && (
+        <div className="overlay" onClick={()=>setModalDesistir(null)}>
+          <div className="modal" style={{maxWidth:400}} onClick={e=>e.stopPropagation()}>
+            <div style={{fontSize:28,marginBottom:8,textAlign:"center"}}>⚠️</div>
+            <div style={{fontFamily:"'Fraunces',serif",fontSize:20,fontWeight:700,marginBottom:4,textAlign:"center"}}>
+              Confirmar desistência
+            </div>
+            <div style={{fontSize:14,color:"#999",marginBottom:16,textAlign:"center"}}>
+              {modalDesistir.nome}
+            </div>
+            <div style={{background:"#fff8f0",border:"1px solid #f5dca0",borderRadius:12,padding:"14px 16px",marginBottom:20,fontSize:13,color:"#8a4a10",lineHeight:1.6}}>
+              Você vai desistir de <strong style={{fontWeight:600}}>{nomeEletivoShort(modalDesistir.eletivoNome)}</strong>.
+              <br />A vaga volta a ficar disponível para outros alunos e você retorna à fila de espera.
+            </div>
+            <div style={{display:"flex",gap:8}}>
+              <button
+                className="btn btn-danger"
+                style={{flex:1,justifyContent:"center"}}
+                onClick={()=>{ handleDesfazer(modalDesistir.alunoId); setModalDesistir(null); }}
+              >
+                Confirmar desistência
+              </button>
+              <button className="btn btn-ghost" style={{flex:1,justifyContent:"center"}} onClick={()=>setModalDesistir(null)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal de admin ── */}
       {showAdminModal && (
         <div className="overlay" onClick={()=>setShowAdminModal(false)}>
           <div className="modal" style={{maxWidth:380}} onClick={e=>e.stopPropagation()}>
             <div style={{fontFamily:"'Fraunces',serif",fontSize:20,fontWeight:700,marginBottom:4}}>Modo administrador</div>
             <div style={{fontSize:14,color:"#999",marginBottom:16}}>Necessário para editar alunos, eletivos e desfazer escolhas.</div>
-            <input className="input" type="password" placeholder="Senha" value={adminInput} onChange={e=>setAdminInput(e.target.value)}
+            <input className="input" type="password" placeholder="Senha" value={adminInput}
+              onChange={e=>setAdminInput(e.target.value)}
               onKeyDown={e=>{ if(e.key==="Enter"){ if(adminInput==="internato2026"||adminInput==="admin"){setAdminMode(true);setShowAdminModal(false);setAdminInput("");showToast("Modo admin ativado!");}else showToast("Senha incorreta.","error"); }}}
               style={{marginBottom:8}} autoFocus />
             <div style={{fontSize:11,color:"#ccc",marginBottom:14}}>Senha padrão: <code style={{background:"#f5f5f5",padding:"1px 5px",borderRadius:4}}>internato2026</code></div>
@@ -408,3 +490,8 @@ export default function App() {
     </div>
   );
 }
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
